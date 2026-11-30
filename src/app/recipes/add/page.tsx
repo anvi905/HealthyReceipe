@@ -238,7 +238,7 @@ export default function AddRecipePage() {
                         )}
                     </div>
 
-                    <div>
+                    {/* <div>
                         <label className="mb-2 block font-medium text-gray-700">
                             Recipe Video
                         </label>
@@ -253,7 +253,7 @@ export default function AddRecipePage() {
                                 Selected: {video.name}
                             </p>
                         )}
-                    </div>
+                    </div> */}
 
                     {error && (
                         <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">

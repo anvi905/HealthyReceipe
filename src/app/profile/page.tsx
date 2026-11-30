@@ -138,12 +138,12 @@ export default function ProfilePage() {
                                         ).toLocaleDateString()}
                                     </p>
 
-                                    <Link
+                                    {/* <Link
                                         href={`/recipes/${recipe.id}?returnTo=/profile`}
                                         className="mt-4 block w-full rounded-lg bg-green-700 px-4 py-2 text-center font-semibold text-white transition hover:bg-green-800"
                                     >
                                         View Recipe
-                                    </Link>
+                                    </Link> */}
                                 </div>
                             </div>
                         ))}
