@@ -46,11 +46,11 @@ export default function Footer() {
                 </Link>
               </li>
 
-              <li>
+              {/* <li>
                 <Link href="/contact" className="transition hover:text-green-400">
                   Contact Us
                 </Link>
-              </li>
+              </li> */}
             </ul>
           </div>
 
