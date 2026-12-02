@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { apiRequest } from "@/app/lib/api";
 
@@ -24,7 +24,7 @@ type RecipeResponse = {
 
 export default function AddRecipePage() {
     const router = useRouter();
-
+    const imageInputRef = useRef<HTMLInputElement>(null);
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [ingredients, setIngredients] = useState("");
@@ -61,6 +61,20 @@ export default function AddRecipePage() {
 
         return response.data.url;
     };
+
+    const handleResetForm = () => {
+        setTitle("");
+        setDescription("");
+        setIngredients("");
+        setInstructions("");
+        setRegion("");
+        setFoodType("");
+        setImage(null);
+        setVideo(null);
+        if (imageInputRef.current) {
+            imageInputRef.current.value = "";
+        }
+    }
 
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -101,7 +115,7 @@ export default function AddRecipePage() {
             );
 
             setMessage(response.message);
-
+            handleResetForm();
             setTimeout(() => {
                 router.push("/profile");
             }, 1500);
@@ -226,6 +240,7 @@ export default function AddRecipePage() {
                             Recipe Image
                         </label>
                         <input
+                            ref={imageInputRef}
                             type="file"
                             accept="image/*"
                             onChange={handleImageChange}

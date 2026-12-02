@@ -2,13 +2,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { apiRequest } from "../lib/api";
 
 type Recipe = {
     id: string;
     title: string;
     description: string;
+    ingredients: string;
+    instructions: string;
     imageUrl: string | null;
     region: string;
     foodType: string;
@@ -25,9 +27,13 @@ type MyRecipesResponse = {
 };
 
 export default function ProfilePage() {
+    const router = useRouter();
+
     const [recipes, setRecipes] = useState<Recipe[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [message, setMessage] = useState("");
+    const [deletingId, setDeletingId] = useState<string | null>(null);
 
     useEffect(() => {
         const fetchMyRecipes = async () => {
@@ -54,6 +60,47 @@ export default function ProfilePage() {
         fetchMyRecipes();
     }, []);
 
+    const handleEdit = (recipeId: string) => {
+        router.push(`/edit-recipe/${recipeId}`);
+    };
+
+    const handleDelete = async (recipeId: string) => {
+        const confirmed = window.confirm(
+            "Are you sure you want to delete this recipe? This action cannot be undone."
+        );
+
+        if (!confirmed) return;
+
+        try {
+            setDeletingId(recipeId);
+            setError("");
+            setMessage("");
+
+            await apiRequest(
+                `/api/recipes/${recipeId}`,
+                {
+                    method: "DELETE",
+                }
+            );
+
+            setRecipes((previousRecipes) =>
+                previousRecipes.filter(
+                    (recipe) => recipe.id !== recipeId
+                )
+            );
+
+            setMessage("Recipe deleted successfully!");
+        } catch (err) {
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : "Failed to delete recipe."
+            );
+        } finally {
+            setDeletingId(null);
+        }
+    };
+
     return (
         <main className="min-h-screen bg-gray-50 px-4 py-12">
             <div className="mx-auto max-w-6xl">
@@ -66,19 +113,25 @@ export default function ProfilePage() {
                     Manage your submitted recipes.
                 </p>
 
+                {error && (
+                    <p className="mb-5 rounded-lg bg-red-50 p-4 text-red-600">
+                        {error}
+                    </p>
+                )}
+
+                {message && (
+                    <p className="mb-5 rounded-lg bg-green-50 p-4 text-green-700">
+                        {message}
+                    </p>
+                )}
+
                 {loading && (
                     <p className="text-gray-600">
                         Loading your recipes...
                     </p>
                 )}
 
-                {error && (
-                    <p className="rounded-lg bg-red-50 p-4 text-red-600">
-                        {error}
-                    </p>
-                )}
-
-                {!loading && !error && recipes.length === 0 && (
+                {!loading && recipes.length === 0 && !error && (
                     <div className="rounded-xl bg-white p-10 text-center shadow-sm">
                         <h2 className="mb-2 text-xl font-semibold text-gray-800">
                             No Recipes Yet
@@ -90,8 +143,9 @@ export default function ProfilePage() {
                     </div>
                 )}
 
-                {!loading && !error && recipes.length > 0 && (
+                {!loading && recipes.length > 0 && (
                     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+
                         {recipes.map((recipe) => (
                             <div
                                 key={recipe.id}
@@ -106,6 +160,7 @@ export default function ProfilePage() {
                                 )}
 
                                 <div className="p-5">
+
                                     <h2 className="mb-2 text-xl font-semibold text-gray-800">
                                         {recipe.title}
                                     </h2>
@@ -126,8 +181,11 @@ export default function ProfilePage() {
 
                                     {recipe.status === "REJECTED" &&
                                         recipe.rejectionReason && (
-                                            <p className="mt-3 text-sm text-red-600">
-                                                Reason: {recipe.rejectionReason}
+                                            <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                                                <strong>
+                                                    Rejection Reason:
+                                                </strong>{" "}
+                                                {recipe.rejectionReason}
                                             </p>
                                         )}
 
@@ -138,15 +196,31 @@ export default function ProfilePage() {
                                         ).toLocaleDateString()}
                                     </p>
 
-                                    {/* <Link
-                                        href={`/recipes/${recipe.id}?returnTo=/profile`}
-                                        className="mt-4 block w-full rounded-lg bg-green-700 px-4 py-2 text-center font-semibold text-white transition hover:bg-green-800"
+                                    {recipe.status === "REJECTED" && (
+                                        <button
+                                            type="button"
+                                            onClick={() => handleEdit(recipe.id)}
+                                            className="mt-4 w-full rounded-lg bg-green-700 px-4 py-2 font-semibold text-white transition hover:bg-green-800"
+                                        >
+                                            Edit Recipe
+                                        </button>
+                                    )}
+
+                                    <button
+                                        type="button"
+                                        onClick={() => handleDelete(recipe.id)}
+                                        disabled={deletingId === recipe.id}
+                                        className="mt-3 w-full rounded-lg border border-red-500 px-4 py-2 font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
                                     >
-                                        View Recipe
-                                    </Link> */}
+                                        {deletingId === recipe.id
+                                            ? "Deleting..."
+                                            : "Delete Recipe"}
+                                    </button>
+
                                 </div>
                             </div>
                         ))}
+
                     </div>
                 )}
 

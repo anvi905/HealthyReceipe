@@ -232,7 +232,7 @@ export default function RecipesPage() {
 
                     {/* Food Type Buttons */}
                     <div className="flex flex-wrap gap-3">
-                        {["All", "Veg", "Non-Veg"].map((type) => (
+                        {["All", "Vegetarian", "Non-Vegetarian"].map((type) => (
                             <button
                                 key={type}
                                 onClick={() => {

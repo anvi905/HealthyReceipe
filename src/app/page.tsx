@@ -29,12 +29,28 @@ type RecipesResponse = {
     data: Recipe[];
 };
 
+type Favorite = {
+    id: string;
+    recipeId: string;
+    recipe: Recipe;
+};
+
+type FavoritesResponse = {
+    success: boolean;
+    message: string;
+    data: Favorite[];
+};
+
 export default function Home() {
     const [recipes, setRecipes] = useState<Recipe[]>([]);
     const [loading, setLoading] = useState(true);
 
+    const [savedRecipeIds, setSavedRecipeIds] = useState<string[]>([]);
+    const [favoriteLoadingIds, setFavoriteLoadingIds] = useState<string[]>([]);
+
+    // Fetch public recipes and saved favorites
     useEffect(() => {
-        const fetchRecipes = async () => {
+        const fetchData = async () => {
             try {
                 const response = await apiRequest<RecipesResponse>(
                     "/api/recipes/public"
@@ -42,14 +58,77 @@ export default function Home() {
 
                 setRecipes(response.data.slice(0, 4));
             } catch (error) {
-                console.error("Failed to fetch popular recipes:", error);
+                console.error("Failed to fetch recipes:", error);
             } finally {
                 setLoading(false);
             }
+
+            // Fetch logged-in user's favorites
+            try {
+                const response = await apiRequest<FavoritesResponse>(
+                    "/api/recipes/my/favorites"
+                );
+
+                setSavedRecipeIds(
+                    response.data.map((favorite) => favorite.recipeId)
+                );
+            } catch {
+                // User may not be logged in
+                setSavedRecipeIds([]);
+            }
         };
 
-        fetchRecipes();
+        fetchData();
     }, []);
+
+    // Add or remove favorite
+    const handleToggleFavorite = async (recipeId: string) => {
+        if (favoriteLoadingIds.includes(recipeId)) {
+            return;
+        }
+
+        const isSaved = savedRecipeIds.includes(recipeId);
+
+        setFavoriteLoadingIds((prev) => [...prev, recipeId]);
+
+        try {
+            if (isSaved) {
+                await apiRequest(
+                    `/api/recipes/${recipeId}/favorite`,
+                    {
+                        method: "DELETE",
+                    }
+                );
+
+                setSavedRecipeIds((prev) =>
+                    prev.filter((id) => id !== recipeId)
+                );
+            } else {
+                await apiRequest(
+                    `/api/recipes/${recipeId}/favorite`,
+                    {
+                        method: "POST",
+                    }
+                );
+
+                setSavedRecipeIds((prev) =>
+                    prev.includes(recipeId)
+                        ? prev
+                        : [...prev, recipeId]
+                );
+            }
+        } catch (error) {
+            console.error("Favorite update failed:", error);
+
+            alert(
+                "Unable to update favorite. Please login and try again."
+            );
+        } finally {
+            setFavoriteLoadingIds((prev) =>
+                prev.filter((id) => id !== recipeId)
+            );
+        }
+    };
 
     return (
         <main className="min-h-screen bg-green-50">
@@ -99,18 +178,30 @@ export default function Home() {
                         <div className="mt-10 flex flex-wrap gap-8">
 
                             <div>
-                                <p className="text-2xl font-bold text-green-800">Fresh</p>
-                                <p className="text-sm text-gray-600">Ingredients</p>
+                                <p className="text-2xl font-bold text-green-800">
+                                    Fresh
+                                </p>
+                                <p className="text-sm text-gray-600">
+                                    Ingredients
+                                </p>
                             </div>
 
                             <div>
-                                <p className="text-2xl font-bold text-green-800">Easy</p>
-                                <p className="text-sm text-gray-600">Cooking Steps</p>
+                                <p className="text-2xl font-bold text-green-800">
+                                    Easy
+                                </p>
+                                <p className="text-sm text-gray-600">
+                                    Cooking Steps
+                                </p>
                             </div>
 
                             <div>
-                                <p className="text-2xl font-bold text-green-800">Tasty</p>
-                                <p className="text-sm text-gray-600">Indian Recipes</p>
+                                <p className="text-2xl font-bold text-green-800">
+                                    Tasty
+                                </p>
+                                <p className="text-sm text-gray-600">
+                                    Indian Recipes
+                                </p>
                             </div>
 
                         </div>
@@ -169,11 +260,13 @@ export default function Home() {
                 </div>
 
                 {loading ? (
+
                     <div className="py-12 text-center">
                         <p className="font-semibold text-green-700">
                             Loading recipes...
                         </p>
                     </div>
+
                 ) : recipes.length > 0 ? (
 
                     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -186,6 +279,9 @@ export default function Home() {
                                 foodType={recipe.foodType}
                                 image={recipe.imageUrl ?? ""}
                                 from="home"
+                                isSaved={savedRecipeIds.includes(recipe.id)}
+                                onToggleFavorite={handleToggleFavorite}
+                                isFavoriteLoading={favoriteLoadingIds.includes(recipe.id)}
                             />
                         ))}
                     </div>
