@@ -118,6 +118,7 @@ export default function AdminDashboard() {
                 </div>
 
                 <div className="grid gap-6 md:grid-cols-2">
+                    {/* Pending Recipes */}
                     <Link
                         href="/admin/pending"
                         className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition hover:border-green-600 hover:shadow-md"
@@ -135,6 +136,7 @@ export default function AdminDashboard() {
                         </p>
                     </Link>
 
+                    {/* All Recipes */}
                     <Link
                         href="/admin/recipes"
                         className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition hover:border-green-600 hover:shadow-md"
@@ -149,6 +151,24 @@ export default function AdminDashboard() {
 
                         <p className="mt-5 font-semibold text-green-700">
                             View All Recipes →
+                        </p>
+                    </Link>
+
+                    {/* Contact Messages */}
+                    <Link
+                        href="/admin/contacts"
+                        className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition hover:border-green-600 hover:shadow-md"
+                    >
+                        <h2 className="text-xl font-semibold text-gray-900">
+                            Contact Messages
+                        </h2>
+
+                        <p className="mt-2 text-gray-600">
+                            View messages and suggestions submitted by visitors.
+                        </p>
+
+                        <p className="mt-5 font-semibold text-green-700">
+                            View Contact Messages →
                         </p>
                     </Link>
                 </div>

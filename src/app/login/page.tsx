@@ -3,6 +3,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { apiRequest } from "../lib/api";
 
 type LoginResponse = {
@@ -30,24 +31,24 @@ export default function LoginPage() {
     const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         setError("");
-        debugger;
+
         try {
             setLoading(true);
 
-            const response = await apiRequest<LoginResponse>( 
+            const response = await apiRequest<LoginResponse>(
                 "/api/auth/login",
                 {
                     method: "POST",
                     body: JSON.stringify({ email, password }),
                 }
             );
-     debugger;
+
             localStorage.setItem("token", response.data.token);
             localStorage.setItem(
                 "user",
                 JSON.stringify(response.data.user)
             );
-       
+
             if (response.data.user.role === "ADMIN") {
                 router.push("/admin");
             } else {
@@ -67,6 +68,7 @@ export default function LoginPage() {
     return (
         <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-10">
             <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
+
                 <h1 className="mb-2 text-center text-3xl font-bold text-green-700">
                     Welcome Back
                 </h1>
@@ -76,10 +78,12 @@ export default function LoginPage() {
                 </p>
 
                 <form onSubmit={handleLogin} className="space-y-5">
+
                     <div>
                         <label className="mb-2 block text-sm font-medium text-gray-700">
                             Email Address
                         </label>
+
                         <input
                             type="email"
                             value={email}
@@ -94,6 +98,7 @@ export default function LoginPage() {
                         <label className="mb-2 block text-sm font-medium text-gray-700">
                             Password
                         </label>
+
                         <input
                             type="password"
                             value={password}
@@ -105,7 +110,9 @@ export default function LoginPage() {
                     </div>
 
                     {error && (
-                        <p className="text-sm text-red-600">{error}</p>
+                        <p className="text-sm text-red-600">
+                            {error}
+                        </p>
                     )}
 
                     <button
@@ -115,7 +122,25 @@ export default function LoginPage() {
                     >
                         {loading ? "Logging in..." : "Login"}
                     </button>
+
                 </form>
+
+                {/* Registration Link */}
+                <div className="mt-6 border-t border-gray-100 pt-5 text-center">
+
+                    <p className="text-sm text-gray-600">
+                        Don't have an account?
+                    </p>
+
+                    <Link
+                        href="/register"
+                        className="mt-2 inline-block font-semibold text-green-700 transition hover:text-green-900 hover:underline"
+                    >
+                        Create an Account →
+                    </Link>
+
+                </div>
+
             </div>
         </main>
     );

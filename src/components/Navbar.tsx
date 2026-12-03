@@ -123,9 +123,9 @@ export default function Navbar() {
                         About
                     </Link>
 
-                    {/* <Link href="/contact" className={linkStyle("/contact")}>
+                    <Link href="/contact" className={linkStyle("/contact")}>
                         Contact Us
-                    </Link> */}
+                    </Link>
 
                     {user?.role === "USER" && (
                         <>
@@ -235,13 +235,13 @@ export default function Navbar() {
                         About
                     </Link>
 
-                    {/* <Link
+                    <Link
                         href="/contact"
                         onClick={closeMobileMenu}
                         className={linkStyle("/contact")}
                     >
                         Contact Us
-                    </Link> */}
+                    </Link>
 
                     {user?.role === "USER" && (
                         <>
